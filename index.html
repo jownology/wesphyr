@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wesphyr - Send, Vanish, Repeat</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <script src="https://unpkg.com/feather-icons"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="screen-container">
+            <div class="logo-section">
+                <div class="app-icon">💬</div>
+                <h1 class="app-title">Wesphyr</h1>
+                <p class="app-subtitle">Send, Vanish, Repeat</p>
+            </div>
+            <form class="simple-form" id="login-form">
+                <div class="input-wrapper">
+                    <input type="text" id="login-usercode" placeholder="User Code (6 digits)" maxlength="6" pattern="[0-9]*" inputmode="numeric" required>
+                </div>
+                <div class="input-wrapper">
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+            <div class="switch-link">
+                <a href="#" id="show-register">Create new account</a>
+            </div>
+            <div class="page-footer">
+                <a href="#" id="footer-about">About</a> | <a href="#" id="footer-terms">Terms</a>
+                <p>© 2025 Wesphyr. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="register-screen" class="screen">
+        <div class="screen-container">
+            <div class="logo-section">
+                <div class="app-icon">✨</div>
+                <h1 class="app-title">Sign Up</h1>
+                <p class="app-subtitle">Quick & anonymous</p>
+            </div>
+            <form class="simple-form" id="register-form">
+                <div class="input-wrapper">
+                    <input type="password" id="register-password" placeholder="Create Password (min 6 chars)" required minlength="6">
+                </div>
+                <div class="input-wrapper">
+                    <input type="password" id="register-confirm" placeholder="Confirm Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+            <div class="user-code-display" id="user-code-display" style="display: none;">
+                <div class="code-card">
+                    <h3>Your User Code</h3>
+                    <div class="user-code" id="generated-code">ABC123</div>
+                    <p class="code-info">⚠️ Save this code! You'll need it to login.</p>
+                    <button type="button" class="btn-primary" id="goto-login-btn">Continue to Login</button>
+                </div>
+            </div>
+            <div class="switch-link">
+                <a href="#" id="show-login">Already have an account? Sign in</a>
+            </div>
+            <div class="page-footer">
+                <a href="#" id="footer-about">About</a> | <a href="#" id="footer-terms">Terms</a>
+                <p>© 2025 Wesphyr. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inbox Screen -->
+    <div id="inbox-screen" class="screen">
+        <div class="screen-header">
+            <h2>Messages</h2>
+            <button class="btn-icon" id="menu-btn">
+                <i data-feather="menu"></i>
+            </button>
+        </div>
+        <div class="search-section">
+            <div class="search-wrapper">
+                <i data-feather="search" class="search-icon"></i>
+                <input type="text" id="inbox-search" placeholder="Search conversations...">
+            </div>
+            <button class="add-friend-btn" id="add-friend-btn">
+                <i data-feather="user-plus"></i>
+                <span>Add</span>
+            </button>
+        </div>
+        <div class="conversations-container" id="conversations-container">
+            <div class="empty-state" id="empty-state">
+                <i data-feather="message-circle"></i>
+                <p>No conversations yet</p>
+                <small>Add a friend to start chatting</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-header">
+            <button class="btn-icon" id="back-btn">
+                <i data-feather="arrow-left"></i>
+            </button>
+            <div class="chat-user-info">
+                <div class="chat-avatar" id="chat-avatar">SM</div>
+                <div class="chat-user-details">
+                    <h3 id="chat-username">Friend</h3>
+                    <span class="online-status" id="online-status">Offline</span>
+                </div>
+            </div>
+            <button class="btn-icon" id="delete-chat-btn" title="Delete conversation">
+                <i data-feather="trash-2"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="date-divider">Today</div>
+        </div>
+        <div class="chat-input-area">
+            <select id="expiry-select" class="expiry-select">
+                <option value="1">1m</option>
+                <option value="5">5m</option>
+                <option value="15">15m</option>
+                <option value="60">1h</option>
+                <option value="360">6h</option>
+                <option value="1440" selected>24h</option>
+                <option value="4320">3d</option>
+            </select>
+            <div class="input-container">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button class="btn-send" id="send-message">
+                    <i data-feather="send"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Friend Modal -->
+    <div id="add-friend-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Friend</h3>
+                <button class="btn-icon" id="close-modal">
+                    <i data-feather="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Enter your friend's 6-digit user code to start chatting.</p>
+                <div class="input-wrapper">
+                    <input type="text" id="friend-usercode" placeholder="User Code (e.g. 123456)" maxlength="6" pattern="[0-9]*" inputmode="numeric">
+                </div>
+                <p class="modal-description"></p>
+                <button class="btn-primary" id="add-friend-submit">Add Friend</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Menu -->
+    <div id="side-menu" class="side-menu">
+        <div class="menu-overlay"></div>
+        <div class="menu-content">
+            <div class="menu-header">
+                <div class="menu-user-info">
+                    <div class="menu-avatar" id="menu-avatar">--</div>
+                    <div>
+                        <h3 id="menu-usercode">------</h3>
+                        <p class="menu-subtitle">Send, Vanish, Repeat</p>
+                    </div>
+                </div>
+                <button class="btn-icon" id="close-menu">
+                    <i data-feather="x"></i>
+                </button>
+            </div>
+            
+            <div class="menu-section">
+                <h4 class="menu-section-title">Account</h4>
+                <button class="menu-item" id="menu-profile">
+                    <i data-feather="user"></i>
+                    <span>Profile</span>
+                </button>
+                <button class="menu-item" id="menu-settings">
+                    <i data-feather="settings"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+
+            <div class="menu-section" id="admin-section" style="display: none;">
+                <h4 class="menu-section-title">Admin</h4>
+                <button class="menu-item" id="menu-admin">
+                    <i data-feather="shield"></i>
+                    <span>Admin Panel</span>
+                </button>
+            </div>
+
+            <div class="menu-section">
+                <h4 class="menu-section-title">Info</h4>
+                <button class="menu-item" id="menu-about">
+                    <i data-feather="info"></i>
+                    <span>About</span>
+                </button>
+                <button class="menu-item" id="menu-logout">
+                    <i data-feather="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Screen -->
+    <div id="profile-screen" class="screen">
+        <div class="screen-header">
+            <button class="btn-icon" id="profile-back-btn">
+                <i data-feather="arrow-left"></i>
+            </button>
+            <h2>Profile</h2>
+            <div style="width: 40px;"></div>
+        </div>
+        <div class="profile-container">
+            <div class="profile-avatar-section">
+                <div class="profile-avatar" id="profile-avatar">--</div>
+                <h2 id="profile-usercode">------</h2>
+                <p class="profile-joined">Member since <span id="profile-joined-date">Today</span></p>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <i data-feather="users"></i>
+                    <div>
+                        <h3 id="stat-friends">0</h3>
+                        <p>Friends</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i data-feather="message-circle"></i>
+                    <div>
+                        <h3 id="stat-messages">0</h3>
+                        <p>Messages</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button class="btn-danger" id="delete-account-btn">
+                    <i data-feather="trash-2"></i>
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen">
+        <div class="screen-header">
+            <button class="btn-icon" id="settings-back-btn">
+                <i data-feather="arrow-left"></i>
+            </button>
+            <h2>Settings</h2>
+            <div style="width: 40px;"></div>
+        </div>
+        <div class="settings-container">
+            <div class="settings-section">
+                <h3>Notifications</h3>
+                <div class="setting-item">
+                    <div>
+                        <h4>Browser Notifications</h4>
+                        <p>Get notified when you receive messages</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-notifications">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <h4>Sound</h4>
+                        <p>Play sound for new messages</p>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-sound" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Privacy</h3>
+                <div class="setting-item">
+                    <div>
+                        <h4>Default Message Expiry</h4>
+                        <p>How long messages last by default</p>
+                    </div>
+                    <select id="setting-expiry" class="setting-select">
+                        <option value="1">1 minute</option>
+                        <option value="5">5 minutes</option>
+                        <option value="15">15 minutes</option>
+                        <option value="60">1 hour</option>
+                        <option value="360">6 hours</option>
+                        <option value="1440" selected>24 hours</option>
+                        <option value="4320">3 days</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Appearance</h3>
+                <div class="setting-item">
+                    <div>
+                        <h4>Theme</h4>
+                        <p>Choose your preferred theme</p>
+                    </div>
+                    <select id="setting-theme" class="setting-select">
+                        <option value="light" selected>Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="auto">Auto</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Screen -->
+    <div id="admin-screen" class="screen">
+        <div class="screen-header">
+            <button class="btn-icon" id="admin-back-btn">
+                <i data-feather="arrow-left"></i>
+            </button>
+            <h2>Admin Panel</h2>
+            <div style="width: 40px;"></div>
+        </div>
+        <div class="admin-container">
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card">
+                    <i data-feather="users"></i>
+                    <div>
+                        <h3 id="admin-total-users">0</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="admin-stat-card">
+                    <i data-feather="message-square"></i>
+                    <div>
+                        <h3 id="admin-total-messages">0</h3>
+                        <p>Total Messages</p>
+                    </div>
+                </div>
+                <div class="admin-stat-card">
+                    <i data-feather="activity"></i>
+                    <div>
+                        <h3 id="admin-active-today">0</h3>
+                        <p>Active Today</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>System Actions</h3>
+                <button class="admin-action-btn">
+                    <i data-feather="refresh-cw"></i>
+                    Clear Expired Messages
+                </button>
+                <button class="admin-action-btn">
+                    <i data-feather="database"></i>
+                    View Database Stats
+                </button>
+                <button class="admin-action-btn danger">
+                    <i data-feather="trash-2"></i>
+                    Clear All Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Screen -->
+    <div id="about-screen" class="screen">
+        <div class="screen-header">
+            <button class="btn-icon" id="about-back-btn">
+                <i data-feather="arrow-left"></i>
+            </button>
+            <h2>About Wesphyr</h2>
+            <div style="width: 40px;"></div>
+        </div>
+        <div class="about-container">
+            <div class="about-section">
+                <h3>What is Wesphyr?</h3>
+                <p>Wesphyr is a temporary messaging app where messages automatically vanish after a set time. Send private, ephemeral conversations that self-destruct for enhanced privacy.</p>
+            </div>
+            <div class="about-section">
+                <h3>How It Works</h3>
+                <ul>
+                    <li><strong>Vanishing Messages:</strong> Every message has an expiry time (1 minute to 3 days). Once expired, messages are permanently deleted from our servers.</li>
+                    <li><strong>Real-Time Chat:</strong> Messages appear instantly for online friends via WebSocket connections.</li>
+                    <li><strong>Privacy First:</strong> No message history is stored long-term. Conversations are temporary by design.</li>
+                    <li><strong>Anonymous:</strong> Use your unique 6-digit code to connect with friends without sharing personal info.</li>
+                </ul>
+            </div>
+            <div class="about-section">
+                <h3>Expiry Options</h3>
+                <p>Choose how long your messages last:</p>
+                <ul>
+                    <li>1 minute - Quick notes</li>
+                    <li>5-15 minutes - Short discussions</li>
+                    <li>1-6 hours - Day conversations</li>
+                    <li>24 hours - Standard expiry</li>
+                    <li>3 days - Extended chats</li>
+                </ul>
+            </div>
+            <div class="about-section">
+                <h3>Terms of Use</h3>
+                <p>By using Wesphyr, you agree to:</p>
+                <ul>
+                    <li>Use the app responsibly and legally</li>
+                    <li>Not send harmful, illegal, or inappropriate content</li>
+                    <li>Understand that messages are temporary and may vanish</li>
+                    <li>Respect other users' privacy</li>
+                    <li>Not attempt to reverse-engineer or abuse the service</li>
+                </ul>
+                <p>We reserve the right to terminate accounts for violations.</p>
+            </div>
+            <div class="about-section">
+                <p style="text-align: center; font-size: 0.9rem; color: var(--text-light);">
+                    © 2025 Wesphyr. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>About Wesphyr</h3>
+                <button class="btn-icon" id="close-about-modal">
+                    <i data-feather="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="about-section">
+                    <h3>What is Wesphyr?</h3>
+                    <p>Wesphyr is a temporary messaging app where messages automatically vanish after a set time. Send private, ephemeral conversations that self-destruct for enhanced privacy.</p>
+                </div>
+                <div class="about-section">
+                    <h3>How It Works</h3>
+                    <ul>
+                        <li><strong>Vanishing Messages:</strong> Every message has an expiry time (1 minute to 3 days). Once expired, messages are permanently deleted from our servers.</li>
+                        <li><strong>Real-Time Chat:</strong> Messages appear instantly for online friends via WebSocket connections.</li>
+                        <li><strong>Privacy First:</strong> No message history is stored long-term. Conversations are temporary by design.</li>
+                        <li><strong>Anonymous:</strong> Use your unique 6-digit code to connect with friends without sharing personal info.</li>
+                    </ul>
+                </div>
+                <div class="about-section">
+                    <h3>Expiry Options</h3>
+                    <p>Choose how long your messages last:</p>
+                    <ul>
+                        <li>1 minute - Quick notes</li>
+                        <li>5-15 minutes - Short discussions</li>
+                        <li>1-6 hours - Day conversations</li>
+                        <li>24 hours - Standard expiry</li>
+                        <li>3 days - Extended chats</li>
+                    </ul>
+                </div>
+                <div class="about-section">
+                    <h3>Security & Privacy</h3>
+                    <p>Your messages are encrypted in transit and deleted automatically. We don't store message content beyond the expiry time. User codes are anonymous, and conversations are end-to-end temporary.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal" class="modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Terms of Use</h3>
+                <button class="btn-icon" id="close-terms-modal">
+                    <i data-feather="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="about-section">
+                    <h3>Terms of Use</h3>
+                    <p>By using Wesphyr, you agree to:</p>
+                    <ul>
+                        <li>Use the app responsibly and legally</li>
+                        <li>Not send harmful, illegal, or inappropriate content</li>
+                        <li>Understand that messages are temporary and may vanish</li>
+                        <li>Respect other users' privacy</li>
+                        <li>Not attempt to reverse-engineer or abuse the service</li>
+                    </ul>
+                    <p>We reserve the right to terminate accounts for violations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="static/script.js"></script>
+</body>
+</html>
